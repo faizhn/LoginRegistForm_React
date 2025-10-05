@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import styles from "../LoginForm.module.css";
 import { FaGoogle, FaFacebook } from "react-icons/fa";
 
-const LoginForm = ({ onToggleView, onLoginSuccess }) => {
+const LoginForm = ({ onToggleView }) => {
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -28,12 +28,14 @@ const LoginForm = ({ onToggleView, onLoginSuccess }) => {
       setErrors((prev) => ({ ...prev, [name]: fieldError }));
     }
   };
+
   const handleBlur = (e) => {
     const { name, value } = e.target;
     setTouched((prev) => ({ ...prev, [name]: true }));
     const fieldError = validateField(name, value);
     setErrors((prev) => ({ ...prev, [name]: fieldError }));
   };
+
   const validateField = (fieldName, value) => {
     switch (fieldName) {
       case "email":
@@ -47,6 +49,7 @@ const LoginForm = ({ onToggleView, onLoginSuccess }) => {
         return "";
     }
   };
+
   const validateForm = () => {
     const newErrors = {};
     const { email, password } = formData;
@@ -57,17 +60,23 @@ const LoginForm = ({ onToggleView, onLoginSuccess }) => {
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     setSubmissionFeedback({ type: "", message: "" });
+
     if (!validateForm()) {
       setTouched({ email: true, password: true });
       return;
     }
+
     setIsLoading(true);
+
     setTimeout(() => {
       if (formData.email === "user@example.com" && formData.password === "Password123") {
-        onLoginSuccess();
+       setSubmissionFeedback({ type: "success", message: "Login successful!" });
+        setLoginAttempts(0);
+        setIsLoading(false); 
       } else {
         const newAttempts = loginAttempts + 1;
         setLoginAttempts(newAttempts);
@@ -81,15 +90,16 @@ const LoginForm = ({ onToggleView, onLoginSuccess }) => {
       }
     }, 1000);
   };
+
   const isLocked = loginAttempts >= MAX_ATTEMPTS;
 
   return (
     <div className={styles.container}>
-      <h1 className={styles.title}>Login</h1>
+     <h1 className={styles.title}>Login</h1>
       <p className={styles.subtitle}>Welcome back! Please sign in.</p>
       
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
-       <div className={styles.formGroup}>
+        <div className={styles.formGroup}>
           <label className={styles.label}>Email Address</label>
           <input
             type="email"
@@ -103,6 +113,7 @@ const LoginForm = ({ onToggleView, onLoginSuccess }) => {
           />
           {errors.email && <span className={styles.errorText}>{errors.email}</span>}
         </div>
+        
         <div className={styles.formGroup}>
           <label className={styles.label}>Password</label>
           <input
@@ -117,6 +128,7 @@ const LoginForm = ({ onToggleView, onLoginSuccess }) => {
           />
           {errors.password && <span className={styles.errorText}>{errors.password}</span>}
         </div>
+        
         <div className={styles.extraOptions}>
           <label className={styles.checkboxGroup}>
             <input
@@ -131,11 +143,13 @@ const LoginForm = ({ onToggleView, onLoginSuccess }) => {
           </label>
           <a href="#" className={styles.toggleLink}>Forgot password?</a>
         </div>
+        
         {submissionFeedback.message && (
             <div className={submissionFeedback.type === 'success' ? styles.successMessage : styles.submissionError}>
                 {submissionFeedback.message}
             </div>
         )}
+        
         <button 
           type="submit" 
           className={styles.submitButton} 
@@ -147,7 +161,7 @@ const LoginForm = ({ onToggleView, onLoginSuccess }) => {
         <div className={styles.socialLogin}>
           <div className={styles.separator}>Or sign in with</div>
           <div className={styles.socialButtons}>
-           <button type="button" className={`${styles.socialButton} ${styles.google}`}>
+            <button type="button" className={`${styles.socialButton} ${styles.google}`}>
               <FaGoogle /> Google
             </button>
             <button type="button" className={`${styles.socialButton} ${styles.facebook}`}>
